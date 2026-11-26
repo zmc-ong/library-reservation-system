@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Seat Grid — Library Seat Reservation</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+  <body>
+    <header>
+      <h1>Library Seat Reservation</h1>
+      <div class="who">
+        Logged in as <strong>{{ current_user.username }}</strong> ({{
+        current_user.role }}) {% if current_user.role == 'admin' %} ·
+        <a href="{{ url_for('admin') }}">Admin panel</a> {% endif %} ·
+        <a href="{{ url_for('logout') }}">Log out</a>
+      </div>
+    </header>
+
+    <main>
+      {% with msgs = get_flashed_messages(with_categories=true) %} {% if msgs %}
+      <ul class="flashes">
+        {% for cat, msg in msgs %}
+        <li class="{{ cat }}">{{ msg }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %} {% endwith %}
+
+      <div class="legend">
+        <span><i class="swatch green"></i> AVAILABLE</span>
+        <span><i class="swatch yellow"></i> RESERVED</span>
+        <span><i class="swatch blue"></i> OCCUPIED</span>
+        <span><i class="swatch gray"></i> COMPLETED</span>
+      </div>
+
+      <div class="seat-grid">
+        {% for seat in seats %} {% set is_mine = seat.current_user_id ==
+        current_user_id %}
+        <div
+          class="seat {{ seat.state }} {% if is_mine %}mine{% endif %}"
+          data-seat-id="{{ seat.id }}"
+          data-seat-label="{{ seat.label }}"
+        >
+          <div>
+            <div class="label">{{ seat.label }}</div>
+            <div class="state">{{ seat.state }}</div>
+            {% if seat.time_slot %}
+            <div class="muted">{{ seat.time_slot }}</div>
+            {% endif %}
+          </div>
+
+          <div>
+            {# AVAILABLE → reserve form #} {% if seat.state == 'AVAILABLE' and
+            current_user.role == 'student' %}
+            <form
+              method="post"
+              action="{{ url_for('reserve', seat_id=seat.id) }}"
+            >
+              <select name="time_slot" required>
+                {% for slot in time_slots %}
+                <option value="{{ slot }}">{{ slot }}</option>
+                {% endfor %}
+              </select>
+              <button class="btn reserve" type="submit">Reserve</button>
+            </form>
+
+            {# RESERVED and mine → check in / cancel #} {% elif seat.state ==
+            'RESERVED' and is_mine %}
+            <form
+              method="post"
+              action="{{ url_for('checkin', seat_id=seat.id) }}"
+            >
+              <button class="btn checkin" type="submit">Check In</button>
+            </form>
+            <form
+              method="post"
+              action="{{ url_for('end_session', seat_id=seat.id) }}"
+              style="margin-top: 6px"
+            >
+              <button class="btn end" type="submit">Cancel</button>
+            </form>
+
+            {# OCCUPIED and mine → end session #} {% elif seat.state ==
+            'OCCUPIED' and is_mine %}
+            <form
+              method="post"
+              action="{{ url_for('end_session', seat_id=seat.id) }}"
+            >
+              <button class="btn end" type="submit">End Session</button>
+            </form>
+
+            {% else %}
+            <div class="muted">
+              {% if seat.state == 'RESERVED' %}Reserved {% elif seat.state ==
+              'OCCUPIED' %}In use {% else %}—{% endif %}
+            </div>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </main>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>

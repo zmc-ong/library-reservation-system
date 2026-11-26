@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Log in — Library Seat Reservation</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+  <body>
+    <div class="login-card">
+      <h1>Library Seat Reservation</h1>
+      <p class="muted">Log in to reserve a seat.</p>
+
+      {% with msgs = get_flashed_messages(with_categories=true) %} {% if msgs %}
+      <ul class="flashes">
+        {% for cat, msg in msgs %}
+        <li class="{{ cat }}">{{ msg }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %} {% endwith %}
+
+      <form method="post" action="{{ url_for('login') }}">
+        <label for="username">Username</label>
+        <input id="username" name="username" autocomplete="username" required />
+
+        <label for="password">Password</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          required
+        />
+
+        <button class="btn" type="submit">Log in</button>
+      </form>
+
+      <p class="hint">
+        Demo accounts — students: <code>student1</code> /
+        <code>student2</code> (<code>password123</code>); librarian:
+        <code>librarian</code> / <code>admin123</code>.
+      </p>
+    </div>
+  </body>
+</html>

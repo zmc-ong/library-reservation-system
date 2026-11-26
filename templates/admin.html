@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Admin — Library Seat Reservation</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+  <body>
+    <header>
+      <h1>Admin Panel</h1>
+      <div class="who">
+        Logged in as <strong>{{ current_user.username }}</strong> ·
+        <a href="{{ url_for('dashboard') }}">Seat grid</a> ·
+        <a href="{{ url_for('logout') }}">Log out</a>
+      </div>
+    </header>
+
+    <main>
+      {% with msgs = get_flashed_messages(with_categories=true) %} {% if msgs %}
+      <ul class="flashes">
+        {% for cat, msg in msgs %}
+        <li class="{{ cat }}">{{ msg }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %} {% endwith %}
+
+      <p class="muted">
+        "Simulate Time Slot End" fires the same
+        <code>end_session</code> transition a student would —
+        <code>OCCUPIED → COMPLETED → AVAILABLE</code>.
+      </p>
+
+      {% if seats|selectattr('state', 'ne', 'AVAILABLE')|list|length == 0 %}
+      <div class="flashes">
+        <li class="success">
+          No active reservations right now. Seats appear here once a student
+          reserves one. Log in as <code>student1</code> in another browser tab
+          to create a reservation, then come back here.
+        </li>
+      </div>
+      {% endif %}
+
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Seat</th>
+            <th>State</th>
+            <th>Slot</th>
+            <th>Held by</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for seat in seats %} {% if seat.state != 'AVAILABLE' %}
+          <tr>
+            <td><strong>{{ seat.label }}</strong></td>
+            <td>{{ seat.state }}</td>
+            <td>{{ seat.time_slot or '—' }}</td>
+            <td>{{ seat.holder_username or '—' }}</td>
+            <td>
+              <form
+                method="post"
+                action="{{ url_for('admin_end_slot', seat_id=seat.id) }}"
+              >
+                <button class="btn end small" type="submit">
+                  Simulate Time Slot End
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endif %} {% endfor %}
+        </tbody>
+      </table>
+    </main>
+  </body>
+</html>
