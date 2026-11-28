@@ -2,9 +2,9 @@
 
 A web-based seat reservation system for small university libraries. Students log in, view a grid of seats, and reserve one for a specific time slot. The system uses a **Finite State Machine (DFA)** to enforce the lifecycle of every reservation, preventing double-booking and informal "seat saving."
 
-**Course:** Automata Theory and Formal Languages
-**Section:** CS205-2
-**Proponents:** Zophie Ong
+**Course:** Automata Theory and Formal Languages  
+**Section:** CS205-2  
+**Proponents:** Zophie Ong  
 
 ---
 
