@@ -106,7 +106,7 @@ library-seat-reservation/
 
 ## Demo video
 
-[ADD LINK HERE]
+[LINK](https://youtu.be/-YABbTFZ8iA)
 
 ---
 
